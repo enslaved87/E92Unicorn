@@ -26,7 +26,7 @@ your PC. But a file you export **can** be flashed with external tools, and a bad
 to a real vehicle is entirely at your own risk.**
 
 ## Quick start
-1. Download `E92Unicorn.exe` from [Releases](https://github.com/enslaved87/E92Unicorn/releases) and run it.
+1. Download `E92Unicorn.exe` from [Releases](https://github.com/enslaved87/E92Unicorn/releases) and run it. Current build: **v1.0.1-beta**. It starts on a PC that does not have Python installed.
 2. Open your 4 MiB FULLREAD dump.
 3. **Boot** the virtual ECU, or **Go Live** / **Simulate** to explore the air/VE math.
 
