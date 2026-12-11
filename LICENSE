@@ -1,0 +1,13 @@
+E92 Unicorn beta — terms of use
+
+Copyright © 2026 enslaved87
+
+This repository publishes the beta program as a GitHub Release asset, plus this
+text. It does not publish source code. Source is planned for a later release,
+after the beta period. Until then, no open-source license is granted.
+
+You may download and run the beta binary. There is no warranty, express or
+implied, including fitness for a particular purpose. The program does not flash
+a vehicle. A file you save from it can be flashed with other tools, and a bad
+edit can permanently brick an ECU. Flashing a real vehicle is entirely at your
+own risk.
