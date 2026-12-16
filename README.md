@@ -13,9 +13,10 @@ Repository: https://github.com/enslaved87/E92Unicorn
   without a bench reference is shown as **Simulated** and is never presented as metal truth.
 
 ## Supported firmware
-- Built-in layout families: **EARLY** and **LATE**.
-- Runs the real air/VE math for the **12696753 generation** (and relocations such as 12698119).
-- Any other OS is **refused cleanly** with a message — it won't guess.
+- Any 4 MiB FULLREAD with an 8-digit OS id at `0xC0110` can **boot key-on**.
+- Full support is EARLY (`12664769`), LATE (`12711165`), and the **12696753 generation** (`12696753`, `12698119`, and `26967531`). Air/VE math runs for that generation.
+- Any other OS still boots. The app says that OS is **not fully supported yet**: key-on boot runs, and air/VE Simulate, Go Live, and the DID 11AC airflow number will not work yet.
+- An image with no OS id at `0xC0110` is refused. The app does not guess.
 - **Ships with no firmware.** Provide your own 4 MiB FULLREAD dump.
 
 ## Flashing / brick warning
@@ -26,7 +27,7 @@ your PC. But a file you export **can** be flashed with external tools, and a bad
 to a real vehicle is entirely at your own risk.**
 
 ## Quick start
-1. Download `E92Unicorn.exe` from [Releases](https://github.com/enslaved87/E92Unicorn/releases) and run it. Current build: **v1.0.1-beta**. It starts on a PC that does not have Python installed.
+1. Download `E92Unicorn.exe` from [Releases](https://github.com/enslaved87/E92Unicorn/releases) and run it. Current build: **v1.0.2-beta**. It starts on a PC that does not have Python installed.
 2. Open your 4 MiB FULLREAD dump.
 3. **Boot** the virtual ECU, or **Go Live** / **Simulate** to explore the air/VE math.
 
