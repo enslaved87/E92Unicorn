@@ -6,6 +6,8 @@ behaves, make changes, and watch cause and effect. **Bring your own firmware.**
 
 Repository: https://github.com/enslaved87/E92Unicorn
 
+User guide: [USER_GUIDE.md](USER_GUIDE.md)
+
 ## What it is / isn't
 - **Is:** a behavior HIL + a read/inspect microscope + a virtual (scratch-copy) write lab.
 - **Is NOT:** a car flasher, and NOT a cycle-accurate engine model.
@@ -28,11 +30,13 @@ your PC. But a file you export **can** be flashed with external tools, and a bad
 to a real vehicle is entirely at your own risk.**
 
 ## Quick start
-1. Download `E92Unicorn.exe` from [Releases](https://github.com/enslaved87/E92Unicorn/releases) and run it. Current build: **v1.0.3-beta**. It starts on a PC that does not have Python installed.
+The [user guide](USER_GUIDE.md) walks through boot, Simulate, and the Write lab.
+
+1. Download `E92Unicorn.exe` from [Releases](https://github.com/enslaved87/E92Unicorn/releases) and run it. Current build: **v1.0.4-beta**. It starts on a PC that does not have Python installed.
 2. Open your 4 MiB FULLREAD dump.
 3. **Boot** the virtual ECU, or **Go Live** / **Simulate** to explore the air/VE math.
 
-The program is not stored in the git history. This repository is the README and the license.
+The program is not stored in the git history. This repository is the README, the user guide, and the license.
 
 ## Status
 Experimental **beta**, no warranty. Feedback welcome. The source will be open-sourced
