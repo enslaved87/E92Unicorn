@@ -14,9 +14,22 @@ User guide: [USER_GUIDE.md](USER_GUIDE.md)
 - Honesty is built in: computed-from-metal results are shown as **Graded**; math run
   without a bench reference is shown as **Simulated** and is never presented as metal truth.
 
+## New in v1.1.0-beta: the Virtual ECU page
+Press **F8**, then **Run on the virtual ECU**. Your image boots from reset, **unpatched**, on a model
+of the whole controller chip. You get live ignition, crank speed, battery and sensor voltages, and you
+see the CAN messages and interrupt rates the firmware produces. It runs slower than real time, and
+the page shows how much slower.
+
+Everything on that page is **Simulated**. The other modules on the car, the companion chips inside
+the ECU, the digital throttle and the airflow sensor are not modelled, so the ECU will set faults.
+Do not take fuel, spark, airflow or torque numbers from it.
+
+It works with both layouts, EARLY and LATE, and needs a complete 4 MB flash read. A read with
+missing areas is refused, and the page says why.
+
 ## Supported firmware
 - Any 4 MiB FULLREAD with an 8-digit OS id at `0xC0110` can **boot key-on**.
-- Air/VE math runs for the 12696753 generation. Checked at 700 rpm and 92 kPa, with the result marked Simulated and `firmware_ve` left false: `12677878`, `12682377`, `12683365`, `12685939`, `12686391`, `12688025`, `12691156`, `12691210`, `12696753`, `12698119`, `12699552`, `12709263`, `12710466`, `12711157`, `12711161`, `12711163`, `12711165`, `12711167`, `12720775`.
+- Air/VE math runs for the 12696753 generation. Checked at 700 rpm and 92 kPa, with the result marked Simulated: `12677878`, `12682377`, `12683365`, `12685939`, `12686391`, `12688025`, `12691156`, `12691210`, `12696753`, `12698119`, `12699552`, `12709263`, `12710466`, `12711157`, `12711161`, `12711163`, `12711165`, `12711167`, `12720775`.
 - EARLY (`12664769`) boots key-on. Its air chain is mapped but does not yet produce a correct airflow number, so Simulate and Go Live show no air number for it.
 - Any other OS still boots. The app says that OS is **not fully supported yet**: key-on boot runs, and air/VE Simulate and Go Live will not work yet.
 - An image with no OS id at `0xC0110` is refused. The app does not guess.
@@ -32,11 +45,16 @@ to a real vehicle is entirely at your own risk.**
 ## Quick start
 The [user guide](USER_GUIDE.md) walks through boot, Simulate, and the Write lab.
 
-1. Download `E92Unicorn.exe` from [Releases](https://github.com/enslaved87/E92Unicorn/releases) and run it. Current build: **v1.0.4-beta**. It starts on a PC that does not have Python installed.
+1. Download the zip from [Releases](https://github.com/enslaved87/E92Unicorn/releases), extract all of it to a folder, and run `E92Unicorn.exe` from there. Keep `unicorn.dll` beside it. Current build: **v1.1.0-beta RC1**. It starts on a PC that does not have Python installed.
 2. Open your 4 MiB FULLREAD dump.
-3. **Boot** the virtual ECU, or **Go Live** / **Simulate** to explore the air/VE math.
+3. Press **F8** for the Virtual ECU page, use **Boot** for the earlier sandbox, or **Go Live** / **Simulate** to explore the air/VE math.
 
 The program is not stored in the git history. This repository is the README, the user guide, and the license.
+
+## Third-party software
+The program includes Unicorn Engine (GNU GPL version 2, a separate `unicorn.dll`), Qt (GNU LGPL version 3) and
+other open-source parts. Every part, its licence and its source location are in `THIRD_PARTY_NOTICES.txt` in the
+download and under Help > Third-party notices.
 
 ## Status
 Experimental **beta**, no warranty. Feedback welcome. The source will be open-sourced
