@@ -17,11 +17,12 @@ User guide: [USER_GUIDE.md](USER_GUIDE.md)
 ## New in v1.1.0-beta: the Virtual ECU page
 Press **F8**, then **Run on the virtual ECU**. Your image boots from reset, **unpatched**, on a model
 of the whole controller chip. You get live ignition, crank speed, battery and sensor voltages, and you
-see the CAN messages and interrupt rates the firmware produces. It runs slower than real time, and
-the page shows how much slower.
+see the CAN messages and interrupt rates the firmware produces. It can run slower than real time.
+The page shows how fast it runs.
 
-Everything on that page is **Simulated**. The other modules on the car, the companion chips inside
-the ECU, the digital throttle and the airflow sensor are not modelled, so the ECU will set faults.
+Everything on that page is **Simulated**. Parts such as the throttle body, the airflow meter, the companion
+chips inside the ECU and a simple, generic engine can be switched on one by one. They are off at first, and
+most other modules on the car are not modelled, so the ECU will set faults.
 Do not take fuel, spark, airflow or torque numbers from it.
 
 It works with both layouts, EARLY and LATE, and needs a complete 4 MB flash read. A read with
@@ -45,7 +46,7 @@ to a real vehicle is entirely at your own risk.**
 ## Quick start
 The [user guide](USER_GUIDE.md) walks through boot, Simulate, and the Write lab.
 
-1. Download the zip from [Releases](https://github.com/enslaved87/E92Unicorn/releases), extract all of it to a folder, and run `E92Unicorn.exe` from there. Keep `unicorn.dll` beside it. Current build: **v1.1.0-beta RC1**. It starts on a PC that does not have Python installed.
+1. Download the zip from [Releases](https://github.com/enslaved87/E92Unicorn/releases), extract all of it to a folder, and run `E92Unicorn.exe` from there. Keep `unicorn.dll` beside it. Current build: **v1.1.0-beta RC2**. It starts on a PC that does not have Python installed.
 2. Open your 4 MiB FULLREAD dump.
 3. Press **F8** for the Virtual ECU page, use **Boot** for the earlier sandbox, or **Go Live** / **Simulate** to explore the air/VE math.
 

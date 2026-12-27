@@ -83,7 +83,7 @@ The window is a toolbar over four panes: Status on the left, Test cell in the mi
 
 **Test cell (middle).** The working area. Four gauges show engine speed, MAP, airflow and VE for the chosen point. Below them, the airflow map: rows are rpm (700 to 6000), columns are MAP (40 to 160 kPa), each cell in g/s, coloured from teal (low) to amber (high). Under the map, a chart draws airflow against rpm, one line per MAP column. The controls at the bottom pick an operating point and run it (**Run point**), compare every recorded speed (**Sweep bands**, only with a capture of your OS), or fill every cell from the image (**Sweep grid**).
 
-**ECU State (top right).** Where the firmware is: a one-line status (for example *The OS reached its idle loop at 0x105A34*) and a flowchart of boot stages from Reset through clock setup to the OS.
+**ECU State (top right).** Two tabs. **ECU map** shows the running Virtual ECU as a picture with live values; click a block to look inside it, or press the button there to run your image. **Sandbox boot steps** shows where the sandbox boot is: a one-line status (for example *The OS reached its idle loop at 0x105A34*) and a flowchart of boot stages from Reset through clock setup to the OS.
 
 **Measure (right).** What Read image found in the file. Click a row to see what that address holds and what it means. Compare puts a second image’s values beside this one.
 
@@ -128,16 +128,28 @@ It is separate from the sandbox. **Boot** starts the firmware with some help and
 
 ### What to look at
 
+- **Colors:** a value in blue is measured or reported. A value in violet is one the ECU asks for, or one you set. Amber is a warning. **Window > Text size** makes all text smaller or larger.
 - **The line at the top** names the OS, its generation (EARLY or LATE) and what the ECU is doing.
 - **Engine speed the ECU reports** comes from the CAN messages the firmware sends. It is the ECU’s own answer, not a copy of the slider.
 - **Time inside the simulation** and **Simulation speed** show how much ECU time has passed and how slow it is running.
 - **Your firmware image** reads *unpatched* as long as the image in memory is still identical to your file.
 - **The milestone line** shows when, in simulated time, the ECU sent its first CAN message, first saw crank speed and first reported the engine running.
+- **ECU map** is the whole ECU as a picture: driver, torque, throttle, air, fuel, spark, engine and exhaust, with live values the ECU reports. The lines move while the simulation runs. A block that a fault code belongs to changes color and names the code. **Click a block to look inside it**: what you can change, everything the ECU reports about it with a small chart, what the simulated parts do, and its fault codes. **Esc** goes back.
+- **Engine diagram** draws the engine like a plant diagram, with every live value at the place where its sensor sits: air from left to right, fuel up from the tank, exhaust out on the right. The throttle blade, the piston and the flows follow the numbers, in slow motion. Which engine is drawn (plain, supercharged or twin turbo) follows the image. A value with a fault code turns amber. Point at a value to read what it is, or click it to open its page of the ECU map. The drawing is a generic engine, not yours.
+- **Chip** shows the hardware behind it: clock, watchdog, processor, interrupts, converters, timers, CAN, SPI and LIN, each with how much it is doing. It is the page for finding out what is stuck. A block that worked and then stops is marked, and the list below says when each block started or went quiet. Click a block for its channels and counters. **Pause when something goes wrong** stops the simulation at that moment.
 - **CAN sent** lists every message with its bus, period, count and data. Data in color changed since the last update.
 - **Live values** shows what a scan tool would read: engine speed, temperatures, airflow, spark, fuel trims and more. A scan tool built into the program asks the ECU over its own CAN bus with standard OBD-II requests. *Waiting* means the ECU has not answered yet. It never asks for the VIN.
 - **Fault codes** lists the stored, pending and permanent codes the ECU reports. Most are set because this bench has missing parts, so do not read them as faults of your car. A few can come from values stored in the file. When the program knows which missing part sets a code, the last column says so.
 - **Interrupt rates** shows how often the firmware serviced each interrupt source per simulated second.
 - **What this is** lists the limits, and anything this session could not supply.
+
+![The ECU map](images/vecu-map.png)
+
+![Inside the Air block](images/vecu-map-air.png)
+
+![The engine diagram](images/vecu-diagram.png)
+
+![The chip, block by block](images/vecu-chip.png)
 
 ![Live values, read from the running ECU](images/vecu-live.png)
 
@@ -148,22 +160,30 @@ It is separate from the sandbox. **Boot** starts the firmware with some help and
 The bench starts with only the crank, a simple cam signal and the sensor voltages. In the **Simulated parts** tab you can plug in more, one at a time or with **All on**:
 
 - the chips inside the ECU (monitor processor and injector drivers)
-- the camshaft wheel
+- the camshaft wheels (one signal, or four on an engine with four camshafts)
 - the ignition coil and injector fuses
 - the electronic throttle body
+- a simple engine: manifold pressure, airflow, oil pressure and oxygen sensors follow throttle and crank speed
 - the oxygen sensor heaters
 - the humidity and second intake temperature sensor
 - the generator feedback
 - the airflow meter
 - the fuel rail pressure sensor
-- the fuel pump module
+- the fuel pump module, on the second CAN bus
+- fuel feed pressure messages on the main CAN bus, for images where another module runs the pump
 - the fuel composition sensor of a flex-fuel car (10 % ethanol)
-- the shift lever sensor of a manual gearbox (lever in neutral)
-- speed, gear and temperature messages from the transmission
+- the immobilizer override (off at first, 12696753 only so far). It is not a part: it sets the immobilizer result inside the simulated processor to "accepted", so that the engine can run. It is the only switch that sets a value inside the ECU
+- the shift lever sensor of a manual gearbox (rests in neutral; on the images it was checked on, you can choose a gear in the list below the part)
+- the transmission controller of an automatic, standing in Park
+- the battery sensor, grille shutters and cooling fans on the ECU's LIN bus, a slow bus for small modules
 
 ![The simulated parts](images/vecu-parts.png)
 
 A part is plugged in only after your image has shown that it uses that input. Each one says what it does and what is **assumed**, because a typical number is not a measurement of your parts.
+
+**The Engine part.** Without it, crank speed and every sensor stay where you put them. With it, manifold pressure falls when the throttle closes and rises when it opens, and airflow agrees with it. A slider you have moved keeps its voltage. The crank speed slider works like a starter: it turns the engine at least that fast. The engine makes torque only from the injector and coil pulses your image really sends. Rail pressure comes from a high-pressure pump that the ECU drives, less what the injectors take out. If the ECU holds fuel off, the part says so and only turns with the slider. No immobilizer answers on this bench, and an ECU that waits for one holds fuel off. The engine is generic: its numbers are typical ones, not your car's. The **Engine** tab shows it: the needles and the left column are the engine, the small triangles and the right column are what the ECU reports about it. You can choose another engine size in the list below the part.
+
+![The Engine tab](images/vecu-engine.png)
 
 A code that is already set stays set. Turn the parts on first and press **Power cycle** to see which codes stay away. With all parts on, the simulation runs at about half the speed.
 
@@ -173,13 +193,13 @@ Click **Compare two images…** on the page and open image A and image B.
 
 The top table lists each segment of the file with its part number, its checksum and how many bytes differ. Open a row to see the address ranges. Between two different operating systems a table can sit at another address, so a changed byte is not always a changed setting. An EARLY and a LATE image cannot be compared byte by byte.
 
-**Run both** starts both images on the virtual ECU, gives them the same inputs, and lists what each ECU reports with the ignition on, at 800 rpm and at 3000 rpm. This takes about 3 to 10 minutes. The bench sets the speed and the sensors, so airflow, spark and torque there say nothing about a real engine.
+**Run both** starts both images on the virtual ECU, gives them the same inputs, and lists what each ECU reports with the ignition on, at 800 rpm and at 3000 rpm. This takes a few minutes. The bench sets the speed and the sensors, so airflow, spark and torque there say nothing about a real engine.
 
 ### Limits
 
-- **It is slower than real time.** Expect to wait roughly 5 to 30 seconds for each simulated second, depending on your PC. Give each change a few seconds.
+- **It can be slower than real time.** Expect to wait up to a few seconds for each simulated second, depending on your PC. The page shows the current speed. It never runs faster than real time.
 - **The ECU will set faults.** Most other modules are not on the CAN bus, and the simulated parts are off until you turn them on. A few codes stay even with every part on.
-- **Do not read fuel, spark, airflow or torque from this page.** No engine is modelled: crank speed and sensors stay where you put them, whatever the ECU does. The numbers are not what a car would send.
+- **Do not read fuel, spark, airflow or torque from this page.** Without the Engine part, crank speed and sensors stay where you put them. With it, they follow a generic engine, not yours. Either way the numbers are not what your car would send.
 - **Learned values start blank** at every power-up.
 - **Everything is Simulated.** Nothing on this page is graded, and it is not a measurement of a real ECU.
 
