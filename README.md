@@ -8,6 +8,14 @@ Repository: https://github.com/enslaved87/E92Unicorn
 
 User guide: [USER_GUIDE.md](USER_GUIDE.md)
 
+## RC2 and the virus warning (28 December 2026)
+
+Windows Defender reported the RC2 download as Trojan:Win32/Wacatac.B!ml. The !ml means a machine-learning model made a guess. It is not a match to known malware.
+
+We unpacked RC2 and checked all 61 program files in it. 58 are the official files of Python, Qt, Microsoft, Capstone and Unicorn Engine. The other three are this project's own code. We found nothing harmful. Microsoft has not reviewed it yet.
+
+RC2 has been taken down all the same. RC3 will be a normal folder with the program in it, instead of one file that unpacks itself, which virus scanners distrust. Please do not click past a virus warning on any version. Open an issue with the name of the scanner and the threat.
+
 ## What it is / isn't
 - **Is:** a behavior HIL + a read/inspect microscope + a virtual (scratch-copy) write lab.
 - **Is NOT:** a car flasher, and NOT a cycle-accurate engine model.
