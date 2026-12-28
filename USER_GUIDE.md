@@ -42,7 +42,7 @@ Go Live, the graded check, also needs a running capture and a grade file for tha
 
 Five steps take you from a file to a filled airflow map in about two minutes.
 
-1. Download the zip from the GitHub Releases page and **extract all of it** to a folder. Run `E92Unicorn.exe` from that folder. Nothing installs. Keep `unicorn.dll` beside the program: it will not start without it.
+1. Download the zip from the GitHub Releases page and **extract all of it** to a folder. Run `E92Unicorn.exe` from that folder. Nothing installs. Keep all the files together: the program will not start without them.
 2. Click **Open image…** on the start screen, or the **folder icon** in the toolbar, and pick your 4 MiB FULLREAD. The bar shows the file name, and the status line names the OS and generation.
 3. The program reads the file and lists what it contains. **Read image** (Ctrl+R) does the same again at any time. Neither starts anything.
 4. **Boot** (F5). A progress bar counts instructions (about 2 million) and shows the program counter. Boot is done when the ECU State pane says it reached its idle loop and Status shows *OS booted: ON*.
