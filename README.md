@@ -17,8 +17,8 @@ We unpacked RC2 and checked all 61 program files in it. 58 are the official file
 and Unicorn Engine. The other three are this project's own code. We found nothing harmful, so we believe it was a
 false alarm. Microsoft has not reviewed it.
 
-RC2 was one file that unpacks itself, which virus scanners distrust. RC2 has been taken down. **RC3 is a normal folder
-with the program in it, and Defender finds no threats in it on the two PCs we tried.**
+RC2 was one file that unpacks itself, which virus scanners distrust. RC2 has been taken down. **Since RC3 the download is a normal folder
+with the program in it, and Defender found no threats in RC3 on the two PCs we tried.**
 
 The program is not signed, so Windows may still say "unknown publisher". That is not a virus warning. If a scanner names
 a virus in any version, please do not click past it. Open an issue with the name of the scanner and the threat.
@@ -61,7 +61,7 @@ to a real vehicle is entirely at your own risk.**
 ## Quick start
 The [user guide](USER_GUIDE.md) walks through boot, Simulate, and the Write lab.
 
-1. Download the zip from [Releases](https://github.com/enslaved87/E92Unicorn/releases), extract all of it to a folder, and run `E92Unicorn.exe` from there. Keep all the files together. Current build: **v1.1.0-beta RC3**. It starts on a PC that does not have Python installed.
+1. Download the zip from [Releases](https://github.com/enslaved87/E92Unicorn/releases), extract all of it to a folder, and run `E92Unicorn.exe` from there. Keep all the files together. Current build: **v1.1.0-beta RC4**. It starts on a PC that does not have Python installed.
 2. Open your 4 MiB FULLREAD dump.
 3. Press **F8** for the Virtual ECU page, use **Boot** for the earlier sandbox, or **Go Live** / **Simulate** to explore the air/VE math.
 
