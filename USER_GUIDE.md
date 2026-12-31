@@ -135,29 +135,45 @@ It is separate from the sandbox. **Boot** starts the firmware with some help and
 - **Your firmware image** reads *unpatched* as long as the image in memory is still identical to your file.
 - **The milestone line** shows when, in simulated time, the ECU sent its first CAN message, first saw crank speed and first reported the engine running.
 - **ECU map** is the whole ECU as a picture: driver, torque, throttle, air, fuel, spark, engine and exhaust, with live values the ECU reports. The lines move while the simulation runs. A block that a fault code belongs to changes color and names the code. **Click a block to look inside it**: what you can change, everything the ECU reports about it with a small chart, what the simulated parts do, and its fault codes. **Esc** goes back.
-- **Engine diagram** draws the engine like a plant diagram, with every live value at the place where its sensor sits: air from left to right, fuel up from the tank, exhaust out on the right. The throttle blade, the piston and the flows follow the numbers, in slow motion. Which engine is drawn (plain, supercharged or twin turbo) follows the image. A value with a fault code turns amber. Point at a value to read what it is, or click it to open its page of the ECU map. The drawing is a generic engine, not yours.
-- **Chip** shows the hardware behind it: clock, watchdog, processor, interrupts, converters, timers, CAN, SPI and LIN, each with how much it is doing. It is the page for finding out what is stuck. A block that worked and then stops is marked, and the list below says when each block started or went quiet. Click a block for its channels and counters. **Pause when something goes wrong** stops the simulation at that moment.
-- **CAN sent** lists every message with its bus, period, count and data. Data in color changed since the last update.
-- **Live values** shows what a scan tool would read: engine speed, temperatures, airflow, spark, fuel trims and more. A scan tool built into the program asks the ECU over its own CAN bus with standard OBD-II requests. *Waiting* means the ECU has not answered yet. It never asks for the VIN.
-- **Fault codes** lists the stored, pending and permanent codes the ECU reports. Most are set because this bench has missing parts, so do not read them as faults of your car. A few can come from values stored in the file. When the program knows which missing part sets a code, the last column says so.
-- **Interrupt rates** shows how often the firmware serviced each interrupt source per simulated second.
-- **What this is** lists the limits, and anything this session could not supply.
+- **Engine** has two pages, chosen at the top. **Diagram** draws the engine like a plant diagram, with every live value at the place where its sensor sits: air from left to right, fuel up from the tank, exhaust out on the right. The throttle blade, the piston and the flows follow the numbers, in slow motion. Which engine is drawn (plain, supercharged or twin turbo) follows the image. A value with a fault code turns amber. Point at a value to read what it is, or click it to open its page of the ECU map. The drawing is a generic engine, not yours. **Dials** has the simulated engine’s own numbers beside what the ECU reports, see The Engine part below.
+- **Torque** shows how the ECU settles on torque, see The Torque tab below.
+- **Scan tool** is what a scan tool would read from the ECU, in two lists. The upper one has the live values: engine speed, temperatures, airflow, spark, fuel trims and more. A scan tool built into the program asks the ECU over its own CAN bus with standard OBD-II requests. *Waiting* means the ECU has not answered yet. It never asks for the VIN. The lower one has the fault codes: the stored, pending and permanent codes the ECU reports. Most are set because this bench has missing parts, so do not read them as faults of your car. A few can come from values stored in the file. When the program knows which missing part sets a code, the last column says so. Drag the bar between the lists to give one of them more room.
+- **CAN** lists every message the ECU sends, with its bus, period, count and data. Data in color changed since the last update.
+- **Chip** shows the hardware behind it: clock, watchdog, processor, interrupts, converters, timers, CAN, SPI and LIN, each with how much it is doing. It is the page for finding out what is stuck. A block that worked and then stops is marked, and the list below says when each block started or went quiet. Click a block for its channels and counters. **Interrupts** lists every source with its rate. **Pause when something goes wrong** stops the simulation at that moment.
+- **Parts** is where you plug in simulated parts, see below.
+- **The Simulated button** at the top left opens a window that says what this page is, and what this session could not supply.
 
 ![The ECU map](images/vecu-map.png)
 
 ![Inside the Air block](images/vecu-map-air.png)
 
-![The engine diagram](images/vecu-diagram.png)
+![The Engine tab, page Diagram](images/vecu-diagram.png)
+
+![The Scan tool tab](images/vecu-live.png)
 
 ![The chip, block by block](images/vecu-chip.png)
 
-![Live values, read from the running ECU](images/vecu-live.png)
+![Inside the Interrupts block of the chip](images/vecu-rates.png)
 
-![Interrupt rates](images/vecu-rates.png)
+### The Torque tab
+
+An E92 ECU thinks in torque. The pedal is a torque request, and throttle and spark follow from it. This tab shows that while it happens.
+
+![The Torque tab at idle](images/vecu-torque.png)
+
+- **Driver asks** and **Engine makes** come from the torque message the ECU sends on CAN. Both are the ECU’s own numbers. Every image tried sends this message.
+- **ECU wants now** and **and soon** are the two requests behind it. The first sets the spark. The second sets the throttle, because air is slow. When the second is higher, the ECU keeps a **reserve**: more air than it needs, with the spark held back, so that it can add torque at once. That is how it holds a steady idle.
+- **Normal** and **In use** are the spark without torque control, and the spark the ECU settles on. What lies between them is **held back** for torque.
+- **The list** has every time that torque control took spark away, how long it lasted and how much it took off. It catches moments that are too short for the chart.
+- Point at a chart to read the numbers at that moment.
+
+The two requests and the spark angles are read from the running ECU’s memory. The program finds them by the code that uses them, on 21 of the 35 operating systems tried. On the others the tab shows the torque message only.
+
+To see it work, plug in all simulated parts, set 800 rpm, then Stopped, and move the accelerator pedal. Torque control needs an engine that fires. Many images hold the fuel off until an immobilizer answers, see **Immobilizer override** in the Parts tab. The engine is a generic one. The tab shows how your image decides. It does not show how much torque your car makes.
 
 ### Simulated parts
 
-The bench starts with only the crank, a simple cam signal and the sensor voltages. In the **Simulated parts** tab you can plug in more, one at a time or with **All on**:
+The bench starts with only the crank, a simple cam signal and the sensor voltages. In the **Parts** tab you can plug in more, one at a time or with **All on**:
 
 - the chips inside the ECU (monitor processor and injector drivers)
 - the camshaft wheels (one signal, or four on an engine with four camshafts)
@@ -172,18 +188,18 @@ The bench starts with only the crank, a simple cam signal and the sensor voltage
 - the fuel pump module, on the second CAN bus
 - fuel feed pressure messages on the main CAN bus, for images where another module runs the pump
 - the fuel composition sensor of a flex-fuel car (10 % ethanol)
-- the immobilizer override (off at first, 12696753 only so far). It is not a part: it sets the immobilizer result inside the simulated processor to "accepted", so that the engine can run. It is the only switch that sets a value inside the ECU
+- the immobilizer override (off at first; it works on 12696753, 12698119 and 12709263 so far). It is not a part: it sets the immobilizer result inside the simulated processor to "accepted", so that the engine can run. It is the only switch that sets a value inside the ECU
 - the shift lever sensor of a manual gearbox (rests in neutral; on the images it was checked on, you can choose a gear in the list below the part)
 - the transmission controller of an automatic, standing in Park
 - the battery sensor, grille shutters and cooling fans on the ECU's LIN bus, a slow bus for small modules
 
-![The simulated parts](images/vecu-parts.png)
+![The Parts tab](images/vecu-parts.png)
 
 A part is plugged in only after your image has shown that it uses that input. Each one says what it does and what is **assumed**, because a typical number is not a measurement of your parts.
 
-**The Engine part.** Without it, crank speed and every sensor stay where you put them. With it, manifold pressure falls when the throttle closes and rises when it opens, and airflow agrees with it. A slider you have moved keeps its voltage. The crank speed slider works like a starter: it turns the engine at least that fast. The engine makes torque only from the injector and coil pulses your image really sends. Rail pressure comes from a high-pressure pump that the ECU drives, less what the injectors take out. If the ECU holds fuel off, the part says so and only turns with the slider. No immobilizer answers on this bench, and an ECU that waits for one holds fuel off. The engine is generic: its numbers are typical ones, not your car's. The **Engine** tab shows it: the needles and the left column are the engine, the small triangles and the right column are what the ECU reports about it. You can choose another engine size in the list below the part.
+**The Engine part.** Without it, crank speed and every sensor stay where you put them. With it, manifold pressure falls when the throttle closes and rises when it opens, and airflow agrees with it. A slider you have moved keeps its voltage. The crank speed slider works like a starter: it turns the engine at least that fast. The engine makes torque only from the injector and coil pulses your image really sends. Rail pressure comes from a high-pressure pump that the ECU drives, less what the injectors take out. If the ECU holds fuel off, the part says so and only turns with the slider. No immobilizer answers on this bench, and an ECU that waits for one holds fuel off. The engine is generic: its numbers are typical ones, not your car's. The **Dials** page of the Engine tab shows it: the needles and the left column are the engine, the small triangles and the right column are what the ECU reports about it. You can choose another engine size in the list below the part.
 
-![The Engine tab](images/vecu-engine.png)
+![The Engine tab, page Dials](images/vecu-engine.png)
 
 A code that is already set stays set. Turn the parts on first and press **Power cycle** to see which codes stay away. With all parts on, the simulation runs at about half the speed.
 

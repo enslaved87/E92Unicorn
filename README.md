@@ -46,7 +46,7 @@ to a real vehicle is entirely at your own risk.**
 ## Quick start
 The [user guide](USER_GUIDE.md) walks through boot, Simulate, and the Write lab.
 
-1. Download the zip from [Releases](https://github.com/enslaved87/E92Unicorn/releases), extract all of it to a folder, and run `E92Unicorn.exe` from there. Keep all the files together. Current build: **v1.1.0-beta RC4**. It starts on a PC that does not have Python installed.
+1. Download the zip from [Releases](https://github.com/enslaved87/E92Unicorn/releases), extract all of it to a folder, and run `E92Unicorn.exe` from there. Keep all the files together. Current build: **v1.1.0-beta RC5**. It starts on a PC that does not have Python installed.
 2. Open your 4 MiB FULLREAD dump.
 3. Press **F8** for the Virtual ECU page, use **Boot** for the earlier sandbox, or **Go Live** / **Simulate** to explore the air/VE math.
 
