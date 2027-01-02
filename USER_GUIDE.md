@@ -140,6 +140,7 @@ It is separate from the sandbox. **Boot** starts the firmware with some help and
 - **Scan tool** is what a scan tool would read from the ECU, in two lists. The upper one has the live values: engine speed, temperatures, airflow, spark, fuel trims and more. A scan tool built into the program asks the ECU over its own CAN bus with standard OBD-II requests. *Waiting* means the ECU has not answered yet. It never asks for the VIN. The lower one has the fault codes: the stored, pending and permanent codes the ECU reports. Most are set because this bench has missing parts, so do not read them as faults of your car. A few can come from values stored in the file. When the program knows which missing part sets a code, the last column says so. Drag the bar between the lists to give one of them more room.
 - **CAN** lists every message the ECU sends, with its bus, period, count and data. Data in color changed since the last update.
 - **Chip** shows the hardware behind it: clock, watchdog, processor, interrupts, converters, timers, CAN, SPI and LIN, each with how much it is doing. It is the page for finding out what is stuck. A block that worked and then stops is marked, and the list below says when each block started or went quiet. Click a block for its channels and counters. **Interrupts** lists every source with its rate. **Pause when something goes wrong** stops the simulation at that moment.
+- **Watch** lists the code that uses an address you type, see below.
 - **Parts** is where you plug in simulated parts, see below.
 - **The Simulated button** at the top left opens a window that says what this page is, and what this session could not supply.
 
@@ -170,6 +171,25 @@ An E92 ECU thinks in torque. The pedal is a torque request, and throttle and spa
 The two requests and the spark angles are read from the running ECU’s memory. The program finds them by the code that uses them, on 21 of the 35 operating systems tried. On the others the tab shows the torque message only.
 
 To see it work, plug in all simulated parts, set 800 rpm, then Stopped, and move the accelerator pedal. Torque control needs an engine that fires. Many images hold the fuel off until an immobilizer answers, see **Immobilizer override** in the Parts tab. The engine is a generic one. The tab shows how your image decides. It does not show how much torque your car makes.
+
+### Watch: which code uses an address
+
+The **Watch** tab answers one question: while my image runs, which code reads this address, and which code writes it?
+
+![The Watch tab](images/vecu-watch.png)
+
+1. Type an address in hexadecimal, with or without `0x`. It can be a place in your image (`000000` to `3FFFFF`), for example a calibration value, or a place in RAM (`40000000` to `4003FFFF`).
+2. Type how many bytes to watch, from 1 to 4,096. For a table, tick **It is a table** and give its rows, its columns and the bytes per cell.
+3. Press **Watch**. You can set four watches. They stay when you stop the ECU, and start again with the next run.
+
+Each row of the list is one instruction in your firmware: where it is, whether it reads or writes, how often, when first and last in simulated time, and the last value. Click a row to see the instructions around it. A table also gets a grid that shows how often each cell was used. The ECU checks its own memory all the time, and that check reads every cell. Click the row of the code you are interested in, and the grid counts only that code.
+
+- You need to know the address. The program has no list of tables or names.
+- A watch only looks. It does not change what the ECU does. It counts from the moment it is set. Press **Power cycle** to count from reset.
+- Code that never runs on this bench never shows up here.
+- Values are shown as hexadecimal, as whole numbers and as a float. The program does not know which of these the firmware means.
+- A row named **DMA controller** means that the chip moved the data by itself.
+- The grid uses the rows and columns you typed. The program cannot check that this is the real shape of the table.
 
 ### Simulated parts
 
@@ -210,6 +230,53 @@ Click **Compare two images…** on the page and open image A and image B.
 The top table lists each segment of the file with its part number, its checksum and how many bytes differ. Open a row to see the address ranges. Between two different operating systems a table can sit at another address, so a changed byte is not always a changed setting. An EARLY and a LATE image cannot be compared byte by byte.
 
 **Run both** starts both images on the virtual ECU, gives them the same inputs, and lists what each ECU reports with the ignition on, at 800 rpm and at 3000 rpm. This takes a few minutes. The bench sets the speed and the sensors, so airflow, spark and torque there say nothing about a real engine.
+
+### Preview a change: Drive both
+
+Before anyone writes a changed file to an ECU, let the original and the changed file drive the same short route here.
+
+1. Open the original as image A and the changed file as image B. Or, on the **Scratch copy** page, press **Preview against the original**.
+2. Choose the tab **Drive both** and press **Drive both**.
+
+![Drive both](images/vecu-drive-both.png)
+
+Each image is driven once: power on, crank and start, idle, a light push on the pedal, hold, lift, back to idle. If both images have a manual gearbox with a shift lever sensor, first gear, second gear and neutral follow. It takes a few minutes. Then you get a list of what came out different, the most important first. If the two ECUs did exactly the same, it says *Nothing differs*.
+
+Read the lines above the list first.
+
+- **Was the change used at all?** For a small change the program watches the changed bytes during the drive. If only the ECU’ own memory check read them, it says that the changed value was never used. Then *Nothing differs* says nothing about your change.
+- **Checksum.** After an edit the checksum in the file is usually wrong, and an ECU with a wrong calibration checksum sets P0601 and does not run the engine. A tune tool normally works the checksum out again when it writes. With **Checksums as a tune tool writes them** ticked, this drive does the same in memory. Your file is not changed and its checksum stays wrong. Clear the box to see what the ECU does with the file exactly as it is.
+- **The engine never fired.** Most images hold fuel and spark off until an immobilizer answers, and none does here. The bench then turns the engine at 900 rpm for the whole drive, which proves less. Three operating systems have an **Immobilizer override** you can tick: 12696753, 12698119 and 12709263.
+- **Same car.** Both images meet the same simulated car, the one that fits image A.
+
+This drive is 15 seconds long and gentle. It is a generic engine without knock and without a real load, and the car stands still. It shows what the ECU decides, not how the car drives. **Nothing differs does not mean that a file is safe to write to an ECU.**
+
+### Find a place from A in B
+
+You know an address in image A, for example where a table starts, and want to know where the same thing is in image B, which has another operating system. Open both images, choose the tab **Find a place from A in B**, type the address and press **Find**.
+
+![Find a place from A in B](images/vecu-find.png)
+
+The program compares code, not the stored numbers. It takes the instructions that use your address in image A, looks for exactly the same instructions in image B, and reads the address they use there.
+
+- **Found**: separate pieces of code gave the same address, and none gave another. Or one did, and the places next to yours moved by the same distance.
+- **Found by its block**: no instruction uses your address itself, which is normal inside a table. The nearest places before and after it moved by the same distance, so yours moved with them.
+- **Same address**: the two files have the same program, so every address means the same in both.
+- **Not confirmed**: there is a candidate, but not enough behind it. Do not use it without checking it yourself.
+- **Not found**: the program has no answer. It does not guess.
+
+Below the result is the evidence: the code in both images, and what both files hold at the two addresses. Check that the kind of value fits before you use an address. An EARLY and a LATE image cannot be searched across, because they use different instruction sets.
+
+### Patch files
+
+A patch file carries a change from one person to another without carrying anybody’ firmware. It is a small text file that ends in `.e92patch`. It names the operating system and holds, for each change, the address, the old bytes, the new bytes and a note.
+
+- **Make one:** open the original as A and the changed file as B and press **Save as patch file…**. Or press **Save changes as patch file…** on the Scratch copy page.
+- **Apply one:** on the Scratch copy page press **1. Prepare copy**, then **Apply a patch file…**. You see every change before anything happens. It is applied only when the operating system is the same and the old bytes are found at every address. It is all or nothing, and **Undo** puts the old bytes back.
+
+Only the scratch copy is changed. Your own file is never touched, nothing is sent to an ECU, and no checksum is repaired. A patch file never contains the VIN, serial numbers, immobilizer data or anything else from the vehicle data area, and never more than 4,096 bytes. The program checks that a patch fits your image. It cannot check that the change is a good idea. Read a patch before you trust it.
+
+**Help > Patching guide** explains how an image is laid out, what a checksum is, what can brick an ECU, and a safe order of work.
 
 ### Limits
 
@@ -261,6 +328,13 @@ The top table lists each segment of the file with its part number, its checksum 
 1. Open **File > Scratch copy** and press **1. Prepare copy**.
 2. Enter the bytes to patch and press **2. Write scratch copy**.
 3. **Boot** and **Simulate** the copy, then compare the map with the original’s.
+4. **Preview against the original**, then **Drive both**, lists what the ECU does differently with the change.
+
+**Find my table in another operating system**
+
+1. On the Virtual ECU page click **Compare two images…**. Open the file you know as A and the other one as B.
+2. **Find a place from A in B** → type the address → **Find**.
+3. Read the evidence under the result before you use the address.
 
 **Read the ECU’s identity and calibration IDs**
 
